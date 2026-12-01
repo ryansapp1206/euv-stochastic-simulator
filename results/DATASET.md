@@ -82,7 +82,7 @@ A model that beats those R² values is fitting simulation noise.
 
 - **Split by resist_id** (scikit-learn `GroupKFold` or `GroupShuffleSplit`). The 8 rows of one resist share everything but dose, so a row-level split leaks.
 - **Features:** the layout, dose and resist columns, plus `photons_abs_per_nm2` and `nils` for the linear baseline. Never use `seed`, `resist_id` or any count, rate, mean or σ column as a feature.
-> The final pipeline (`notebooks/ml_pipeline_ryan.ipynb`) departs from this list on purpose in three places: it leaves out `photons_abs_per_nm2` and `nils` (they are computed from the settings), it does not weight rows, and it models the failure rate with plain regression on log10(rate) rather than a binomial loss. The report explains each choice and lists the binomial model as future work.
+> The final pipeline (`notebooks/ml_pipeline_ryan.ipynb`) departs from this list on purpose in three places: it leaves out `photons_abs_per_nm2` and `nils` (they are computed from the settings), it does not weight rows, and it models the failure rate with plain regression on log10(rate) rather than a binomial loss. The report explains the first and third choices (the two left-out columns and plain regression) and lists the binomial model as future work; it does not discuss row weighting.
 
 - **Size targets:** `mean_cd_nm` and `sigma_cd_nm`, weighted by 1/SE². For σ, use rows with at least 100 printed holes, because near a cliff σ describes only the survivors.
 - **Failure targets:** missing = binomial, `n_missing` out of `n_holes`. Merging = binomial, `n_merge_events` out of `n_neighbor_pairs`. Fit log-odds with a binomial loss (logistic regression on counts); don't take the log of zero rates.
@@ -112,7 +112,7 @@ Results worth carrying into the report:
 | Error bars vs repeat runs | 1.10 and 0.71 (15 replicates) | **1.03 and 1.05 (722 replicates)** |
 | Nominal LCDU | 2.53–4.88 nm, median 3.38 | 1.75–6.27 nm, median 3.36 (published typical CAR 2–5) |
 | MC vs semi-analytical | 0 / 50 outside 0.80–1.10 | **0 / 2,520 outside 0.80–1.10** |
-| Best honest R² ceiling | ~0.997 | ~0.998 |
+| Best honest R² ceiling (size variation, from label noise) | ~0.997 | ~0.998 |
 
 Three things the ML pipeline has to handle:
 
